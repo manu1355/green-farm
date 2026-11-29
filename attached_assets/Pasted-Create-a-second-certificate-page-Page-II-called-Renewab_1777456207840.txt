@@ -1,0 +1,78 @@
+Create a second certificate page (Page II) called "Renewable Energy Incentive Annex" linked to my existing GreenFarm certificate system.
+
+Do NOT change my existing sustainability certificate (soil + gas logic remains unchanged as Page I).
+
+Add a separate second certificate page only for solar panel benefits based on solar sensor values:
+
+Solar logic:
+- 0 = Solar panel producing energy
+- 1 = Solar panel present but no energy generation
+- 99 = No solar panel detected
+
+Design it like an official government annex / bonus certificate matching my current certificate styling.
+
+Logic:
+
+1. If solar value = 0
+Show:
+Title: 🌞 Renewable Energy Benefit Certificate
+
+Status:
+Solar Energy Active
+
+Rewards unlocked:
+- Eligible for discount incentives on farming machinery
+- Renewable Adoption Bonus Recognition
+- Priority consideration for green farming support
+
+Also show a badge:
+🏅 Green Energy Contributor
+
+Mention PM Surya Ghar: Muft Bijli Yojana as supporting renewable initiative.
+
+---
+
+2. If solar value = 1
+Show:
+Title: ⚠ Solar Performance Advisory
+
+Message:
+Solar panel detected but no energy generation observed.
+
+Recommendations:
+- Check panel orientation
+- Inspect shading in the area
+- Improve sunlight exposure
+- Review installation performance
+
+This should be advisory only, not a penalty.
+
+---
+
+3. If solar value = 99
+Show:
+Title: 💡 Renewable Opportunity Notice
+
+Message:
+No solar panel detected.
+
+Recommend adoption under:
+PM Surya Ghar: Muft Bijli Yojana
+
+Potential benefits if installed:
+- Machinery discount eligibility
+- Renewable bonus eligibility
+- Future green incentive support
+
+This should be opportunity guidance only, not punishment.
+
+---
+
+Add:
+- Print button
+- Certificate / Annex ID tied to submission id
+- Official government-style footer
+- Decorative renewable icons, seals, badges
+- Make it look like page II of a two-page certificate system
+
+Use elegant certificate styling and keep it professional.
