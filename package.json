@@ -1,0 +1,21 @@
+{
+  "name": "greenfarm",
+  "version": "1.0.0",
+  "description": "GreenFarm Sustainability System - Node.js + Socket.IO",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["farm", "sustainability", "socket.io"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^12.8.0",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.19.0",
+    "multer": "^2.1.1",
+    "socket.io": "^4.8.3"
+  }
+}

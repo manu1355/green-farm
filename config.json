@@ -1,0 +1,6 @@
+{
+  "port": 5000,
+  "secretKey": "myveryverystrongsecretkey123",
+  "uploadFolder": "static/uploads",
+  "dbFile": "database.db"
+}
