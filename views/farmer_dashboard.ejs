@@ -1,0 +1,354 @@
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <div class="page-title">🌱 Farmer Dashboard</div>
+            <div class="page-sub">Welcome, <strong><%= session.username %></strong></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span class="live-pill"><span class="live-dot"></span>Live</span>
+            <a href="/logout" class="btn btn-ghost btn-sm">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- LIVE gas sensor CARD (farmer-only) -->
+    <div class="sensor-card">
+        <div>
+            <div class="sensor-title">🌿 GREEN HOUSE GASES QUANTITY</div>
+            <div class="sensor-sub">Live greenhouse gas level from your field</div>
+        </div>
+        <div>
+            <div class="sensor-value" id="sensor-val" style="font-size:22px;"><%= parseInt(sensor_value) < 50 ? '⚠️ Sensor Not Connected' : sensor_value %></div>
+            <div class="sensor-label">Current value</div>
+        </div>
+    </div>
+    <!-- soil card in the name of soallr pannel  (farmer-only) -->
+    <div class="sensor-card">
+        <div>
+            <div class="sensor-title">soil moisture analysis note very vet soil lead to methane emission cusing penalty </div>
+        </div>
+        <div>
+            <div class="sensor-value" id="solar-val" style="font-size:22px;">Loading...</div>
+            <div class="sensor-value" id="solar-val">
+            </div>
+        </div>
+    </div>
+    <!-- SOLAR PANEL STATUS CARD (farmer-only) -->
+    <div class="sensor-card">
+        <div>
+            <div class="sensor-title">🔋 SOLAR PANEL STATUS</div>
+            <div class="sensor-sub">Real-time panel detection</div>
+            <div class="sensor-sub">note if you have pannel unpluged or it is not detecting energy from a long time it will counted as absent solar pannel</div>
+        </div>
+        <div>
+            <div class="sensor-value" id="pannel-val" style="font-size:18px;text-align:right;">
+                <% if (pannel_value === '0') { %>
+                    ✅ Installed (Giving Energy)
+                <% } else if (pannel_value === '1') { %>
+                    ⚠️ Not Giving Energy
+                <% } else { %>
+                    ❌ No Solar Panel Detected
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATUS SECTION — updates live via Socket.IO -->
+    <div id="status-section">
+        <% if (submission) { %>
+
+            <% if (submission.status === 'Pending') { %>
+            <div class="alert alert-pending" id="status-box">
+                ⏳ Your application is under government review. You will be notified instantly when a decision is made.
+            </div>
+            <button class="btn btn-warn btn-full" onclick="doWithdraw(<%= submission.id %>)">↩ Withdraw Submission</button>
+
+            <% } else if (submission.status === 'Approved') { %>
+            <div class="alert alert-success" id="status-box">
+                ✅ Your farm has been <strong>Approved</strong> by the government!
+            </div>
+            <a href="/certificate/<%= submission.id %>">
+                <button class="btn btn-primary btn-full">🏆 View Certificate (Page I)</button>
+            </a>
+            <a href="/certificate2/<%= submission.id %>">
+                <button class="btn btn-warn btn-full" style="margin-top:10px;background:#f59e0b;border-color:#f59e0b;">🌞 View Solar Panel Certificate (Page II)</button>
+            </a>
+
+            <% } else if (submission.status === 'Rejected') { %>
+            <div class="alert alert-danger" id="status-box">
+                ❌ Your application was <strong>Rejected</strong>. Please review and resubmit.
+            </div>
+            <div id="upload-area">
+                <%- include('partials/submit_form') %>
+            </div>
+            <% } %>
+
+        <% } else { %>
+        <!-- No submission yet -->
+        <div id="upload-area">
+            <%- include('partials/submit_form') %>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- TOAST container (injected from layout or local) -->
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SOCKET.IO + AJAX — all real-time logic lives here
+     ══════════════════════════════════════════════════════════ -->
+<script>
+// Store the logged-in farmer's user_id for filtering status_update events
+const MY_USER_ID = <%= session.user_id %>;
+let currentSubmissionId = <%= submission ? submission.id : 'null' %>;
+
+// ── Connect Socket.IO ──────────────────────────────────────
+const socket = io();
+
+// ── 1. gas sensor value ──────────────────────────────────
+socket.on('sensor_update', function(data) {
+    const el = document.getElementById('sensor-val');
+    if (el) {
+        el.textContent = parseInt(data.value) < 50 ? '⚠️ Sensor Not Connected' : data.value;
+        el.classList.add('sensor-flash');
+        setTimeout(function() { el.classList.remove('sensor-flash'); }, 800);
+        checkSensorStatus(data.value);
+    }
+});      // ── 1. gas sensor not connected ──────────────────────────────────
+    function checkSensorStatus(value) {
+        const btn = document.getElementById('submit-btn');
+        const warn = document.getElementById('sensor-warning');
+        if (parseInt(value) < 50) {
+            btn.disabled = true;
+            warn.textContent = '⚠️ Sensor not connected — cannot submit';
+            warn.style.color = 'red';
+        } else {
+            btn.disabled = false;
+            warn.textContent = '';
+        }
+    }
+    // ── soil in theh name of solar panel live update ──
+    socket.on('solar_update', function(data) {
+        const el = document.getElementById('solar-val');
+
+        if (el) {
+
+            if (data.value == 0) {
+                el.textContent = "⚠️Very Wet Soil";
+            } else {
+                el.textContent = "✅ Good Moisture Content";
+            }
+
+            el.classList.add('sensor-flash');
+
+            setTimeout(function () {
+                el.classList.remove('sensor-flash');
+            }, 800);
+        }
+    });
+    //-solar pannel ------------
+    socket.on('pannel_update', function(data) {
+        const el = document.getElementById('pannel-val');
+        if (!el) return;
+
+        if (data.value === '0') {
+            el.innerHTML = '✅ Installed (Giving Energy)';
+        } else if (data.value === '1') {
+            el.innerHTML = '⚠️ Not Giving Energy';
+        } else {
+            el.innerHTML = '❌ No Solar Panel Detected';
+        }
+
+        el.classList.add('sensor-flash');
+        setTimeout(function() { el.classList.remove('sensor-flash'); }, 800);
+    });
+// ── 2. Government decision — instant status update ─────────
+socket.on('status_update', function(data) {
+    // Only update if this event is for this farmer
+    if (data.user_id && data.user_id !== MY_USER_ID) return;
+
+    const section = document.getElementById('status-section');
+    if (!section) return;
+
+    if (data.status === 'Approved') {
+        section.innerHTML =
+            '<div class="alert alert-success" id="status-box">' +
+            '✅ Your farm has been <strong>Approved</strong> by the government!</div>' +
+            '<a href="/certificate/' + data.submission_id + '">' +
+            '<button class="btn btn-primary btn-full">🏆 View Certificate (Page I)</button></a>' +
+            '<a href="/certificate2/' + data.submission_id + '">' +
+            '<button class="btn btn-warn btn-full" style="margin-top:10px;background:#f59e0b;border-color:#f59e0b;">🌞 View Solar Panel Certificate (Page II)</button></a>';
+        showToast('🎉 Your farm was Approved!', 'green');
+
+    } else if (data.status === 'Rejected') {
+        section.innerHTML =
+            '<div class="alert alert-danger" id="status-box">' +
+            '❌ Your application was <strong>Rejected</strong>. Please review and resubmit.</div>' +
+            '<div id="upload-area"><div class="card" style="padding:22px;margin-top:14px;" id="submit-form-wrap">' +
+            '<div style="font-size:15px;font-weight:600;margin-bottom:4px;">Submit Your Farm for Review</div>' +
+            '<div style="font-size:13px;color:var(--text-sub);margin-bottom:18px;">Upload evidence of your farming practices for government approval.</div>' +
+            '<div class="form-label">📷 Farm Evidence Image</div>' +
+            '<div class="file-upload-wrap"><div class="file-upload-label" id="file-label">' +
+            '<span>📁</span><span id="file-text">Choose an image file…</span></div>' +
+            '<input type="file" name="photo" id="photo-input" accept="image/*" required></div>' +
+            '<button class="btn btn-primary btn-full" id="submit-btn" style="margin-top:14px;" onclick="doSubmit()">🚀 Submit for Government Review</button>' +
+            '<div id="sensor-warning" style="margin-top:10px;font-weight:600;text-align:center;"></div>' +
+            '</div></div>';
+        showToast('Your application was Rejected.', 'red');
+    }
+});
+
+// ── 3. AJAX Submit (no page reload, session intact) ────────
+function doSubmit() {
+    const fileInput = document.getElementById('photo-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const fileLabel = document.getElementById('file-text');
+
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        showToast('Please select an image first.', 'red');
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    const formData = new FormData();
+    formData.append('photo', fileInput.files[0]);
+
+    fetch('/submit', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.error) {
+                if (data.error === 'sensor_not_connected') {
+                    showToast('⚠️ Sensor not connected — submission blocked.', 'red');
+                } else {
+                    showToast('Error: ' + data.error, 'red');
+                }
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 Submit for Government Review';
+                return;
+            }
+
+            // Success — show Pending UI instantly, no reload
+            currentSubmissionId = data.submission_id;
+            const section = document.getElementById('status-section');
+            section.innerHTML =
+                '<div class="alert alert-pending" id="status-box">' +
+                '⏳ Your application is under government review. You will be notified instantly when a decision is made.</div>' +
+                '<button class="btn btn-warn btn-full" onclick="doWithdraw(' + data.submission_id + ')">↩ Withdraw Submission</button>';
+
+            showToast('✅ Submitted successfully! Awaiting review.', 'green');
+        })
+        .catch(function() {
+            showToast('Network error. Please try again.', 'red');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🚀 Submit for Government Review';
+        });
+}
+
+// ── 4. File input label update ─────────────────────────────
+document.addEventListener('change', function(e) {
+    if (e.target && e.target.id === 'photo-input') {
+        const label = document.getElementById('file-text');
+        if (label && e.target.files.length > 0) {
+            label.textContent = e.target.files[0].name;
+        }
+    }
+});
+
+// ── 5. Withdraw via AJAX ───────────────────────────────────
+function doWithdraw(subId) {
+    if (!confirm('Withdraw this submission?')) return;
+    window.location.href = '/withdraw/' + subId;
+}
+</script>
+
+<style>
+/* ── Farmer-specific layout ── */
+.container {
+    max-width: 680px;
+    margin: 30px auto;
+    padding: 0 18px 60px;
+}
+
+/* SENSOR CARD */
+.sensor-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0d2137, #0a1628);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.sensor-title  { font-weight: 700; font-size: 14px; color: #10b981; letter-spacing: 0.5px; }
+.sensor-sub    { font-size: 12px; color: var(--text-dim, #64748b); margin-top: 4px; }
+.sensor-value  { font-size: 44px; color: #10b981; font-weight: 800; text-align: right; line-height: 1; }
+.sensor-label  { font-size: 11px; color: #64748b; text-align: right; margin-top: 4px; }
+
+/* Flash animation when value updates */
+@keyframes sensorFlash {
+    0%   { color: #fff; text-shadow: 0 0 16px #10b981; }
+    100% { color: #10b981; text-shadow: none; }
+}
+.sensor-flash { animation: sensorFlash 0.8s ease-out; }
+
+/* STATUS ALERTS */
+.alert {
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-weight: 500;
+    font-size: 15px;
+}
+.alert-pending { background: rgba(245,158,11,0.18); border: 1px solid #f59e0b; color: #fcd34d; }
+.alert-success { background: rgba(16,185,129,0.18); border: 1px solid #10b981; color: #6ee7b7; }
+.alert-danger  { background: rgba(239,68,68,0.18);  border: 1px solid #ef4444; color: #fca5a5; }
+
+/* BUTTONS */
+.btn-full { width: 100%; margin-top: 10px; }
+.btn-warn { background: #f97316; color: #fff; border: none; border-radius: 10px; padding: 12px 20px; cursor: pointer; font-weight: 600; }
+
+/* UPLOAD FORM */
+.form-label    { font-size: 13px; color: var(--text-sub, #94a3b8); margin-bottom: 8px; font-weight: 500; }
+.file-upload-wrap { position: relative; }
+.file-upload-label {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 14px 16px; cursor: pointer;
+    font-size: 14px; color: var(--text-sub, #94a3b8);
+    transition: border-color 0.2s;
+}
+.file-upload-label:hover { border-color: #10b981; }
+.file-upload-wrap input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+
+/* PAGE HEADER */
+.page-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.page-title { font-size: 22px; font-weight: 700; color: #10b981; }
+.page-sub   { font-size: 14px; color: var(--text-sub, #94a3b8); margin-top: 4px; }
+
+/* LIVE PILL */
+.live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+    color: #10b981; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+.live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+    animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.4; transform: scale(0.7); }
+}
+</style>

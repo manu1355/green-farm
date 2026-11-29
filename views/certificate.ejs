@@ -1,0 +1,202 @@
+<div class="cert-wrap">
+  <div class="cert-box">
+
+    <!-- HEADER -->
+    <div class="cert-header">
+    </div>
+
+    <!-- 🎯 LOGIC VARIABLES -->
+    <% 
+      const gas = data.sensor_score;
+      const soil = data.soil_value;
+
+      let type = "";
+      let title = "";
+      let sub = "";
+      let desc = "";
+      let resultTitle = "";
+      let resultMsg = "";
+      let listItems = [];
+      let listTitle = "";
+
+      if (gas < 200 && soil === 1) {
+        type = "good";
+        title = "🌱 GreenFarm Certificate";
+        sub = "This certificate is proudly awarded to";
+        desc = "for practicing environmentally sustainable farming.";
+        resultTitle = "✅ Sustainable Farming low gas emission and good soil";
+        resultMsg = "You are eligible for rewards and subsidies.";
+        listTitle = "🎁 Rewards Unlocked";
+        listItems = [
+          "♻️ Carbon Credit Rewards for low-emission farming",
+          "💰 Green Farming Incentive Bonus directly to bank account 🏦",
+          "🏅 Eco-Friendly Farmer Recognition Certificate",
+          "🚜 Discounts on Sustainable Farm Machinery",
+          "🌿 Priority Access to Organic/Green Farming Subsidies",
+          "📈 Low-Interest Green Agriculture Loans",
+          "🌍 Eligibility for Climate Action Reward Programs"
+        ];
+      } 
+      else if (gas >= 200 && soil === 0) {
+        type = "bad";
+        title = "⚠️ Penalty Notice";
+        sub = "This is to inform that";
+        desc = "Your farming practices are harming both soil and environment.";
+        resultTitle = "❌ Unsustainable Farming";
+        resultMsg = "You need to pay a penalty for unsustainable practices.";
+        listTitle = "⚠️ Suggestions to Reduce Improve";
+        listItems = [
+          "🌱 Reduce chemical inputs and use organic alternatives.",
+          "🔥 Avoid burning parali;",
+          "🚜 Use low-emission or solar-powered machinery.",
+          "♻️ Practice crop rotation and plant diffrent type of crops for keeping soil natural minerals preserved.",
+          "🧪 Restore soil health with compost and soil testing.",
+          "💧 Improve irrigation and nutrient management. your soil has a lot of water cusing methane emission",
+          "📈 Follow a recovery plan to regain sustainability rewards."
+        ];
+      } 
+      else if (gas >= 200 && soil === 1) {
+        type = "bad";
+        title = "⚠️ Environmental Warning";
+        sub = "This is to inform that";
+        desc = "Your greenhouse gas emissions are too high.";
+        resultTitle = "⚠️ Environment at Risk";
+        resultMsg = "Reduce emissions to avoid penalties.";
+        listTitle = "⚠️ Suggestions to Reduce Emissions";
+        listItems = [
+          "🌱 Reduce chemical fertilizer overuse and adopt organic alternatives.",
+          "🚜 Use fuel-efficient or solar-powered machinery to lower emissions.",
+          "♻️🔥 Practice crop rotation and residue management instead of burning stubble.",
+          "🌳 Plant trees / agroforestry to help offset emissions.",
+          "🧪 Use compost and biofertilizers to cut greenhouse gas release."
+        ];
+      } 
+      else {
+        type = "bad";
+        title = "⚠️ Soil Warning";
+        sub = "This is to inform that";
+        desc = "Your soil condition is degrading.";
+        resultTitle = "⚠️ Soil Needs Improvement";
+        resultMsg = "Improve irrigation and soil management.";
+        listTitle = "⚠️ Suggestions to improve soil health";
+        listItems = [
+          "🌾 Add compost or organic manure to restore fertility.",
+          "🌱 Practice crop rotation to improve soil nutrients.",
+          "🧪 Conduct soil testing for balanced nutrient use.",
+          "💧 Reduce excessive irrigation to prevent soil degradation.",
+          "🍂 Use mulch or cover crops to reduce erosion.",
+          "🚫 Reduce excessive pesticide and chemical use."
+        ];
+      }
+    %>
+
+    <!-- TITLE -->
+    <div class="cert-title"><%= title %></div>
+
+    <!-- SUB TEXT -->
+    <div class="cert-sub"><%= sub %></div>
+
+    <!-- NAME -->
+    <div class="cert-name"><%= data.username %></div>
+
+    <!-- DESCRIPTION -->
+    <div class="cert-desc"><%= desc %></div>
+
+    <!-- RESULT BOX -->
+    <div class="cert-result <%= type %>">
+      <h2><%= resultTitle %></h2>
+      <p><%= resultMsg %></p>
+    </div>
+
+    <!-- REWARDS / SUGGESTIONS LIST -->
+    <% if (listItems.length > 0) { %>
+    <div class="cert1-list-wrap cert1-list-<%= type %>">
+      <div class="cert1-list-title"><%= listTitle %></div>
+      <ul class="cert1-list">
+        <% listItems.forEach(function(item){ %>
+          <li><%= item %></li>
+        <% }); %>
+      </ul>
+    </div>
+    <% } %>
+
+    <!-- SCORE -->
+    <div class="cert-score">
+      Green House Gases Quantity:
+      <strong><%= data.sensor_score %></strong><br>
+
+      Soil Status:
+      <strong>
+        <%= soil === 1 ? "✅ Good Moisture Content" : "💧 Very Wet Soil (Methane Risk)" %>
+      </strong>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="cert-footer">
+      <p><%= type === "good" ? "Approved by" : "Issued by" %></p>
+      <h3>Gov Kisan Suvidha Authority</h3>
+      <p>
+        <%= type === "good" ? "Certificate ID: GF-" : "Notice ID: GF-" %><%= data.id %>
+      </p>
+    </div>
+
+    <!-- PRINT STYLE -->
+    <style>
+    .cert1-list-wrap {
+      text-align: left;
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    .cert1-list-good {
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.25);
+    }
+    .cert1-list-bad {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.25);
+    }
+    .cert1-list-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+      text-align: center;
+      color: var(--text);
+    }
+    .cert1-list { list-style: none; padding: 0; margin: 0; }
+    .cert1-list li {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .cert1-list li:last-child { border-bottom: none; }
+
+    @media print {
+        body { background: white !important; }
+        body * { visibility: hidden; }
+
+        .cert-box, .cert-box * { visibility: visible; }
+
+        .cert-box {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            box-shadow: none !important;
+            border: 2px solid black;
+            padding: 40px;
+        }
+
+        .cert-buttons { display: none; }
+    }
+    </style>
+
+    <!-- BUTTONS -->
+    <div class="cert-buttons">
+      <button onclick="window.print()">🖨 Print</button>
+      <a href="/farmer">⬅ Back to Dashboard</a>
+    </div>
+
+  </div>
+</div>

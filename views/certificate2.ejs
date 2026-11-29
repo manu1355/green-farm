@@ -1,0 +1,333 @@
+<div class="cert-wrap">
+  <div class="cert-box cert2-box">
+
+    <!-- PAGE INDICATOR -->
+    <div class="cert2-page-tag">📄 PAGE II — SOLAR PANEL CERTIFICATE</div>
+
+    <!-- HEADER -->
+    <div class="cert-header">
+      <div class="cert2-divider">☀️ ✦ ☀️ ✦ ☀️</div>
+    </div>
+
+    <!-- 🎯 LOGIC VARIABLES -->
+    <%
+      const panel = (data.panel_status || '').toString();
+
+      let title = "";
+      let statusLabel = "";
+      let statusType = "";
+      let mainMessage = "";
+      let listItems = [];
+      let badge = "";
+      let footerLabel = "";
+      let idPrefix = "";
+
+      if (panel === '0') {
+        title = "Renewable Energy Benefit Certificate";
+        statusLabel = "Solar Energy Active";
+        statusType = "good";
+        mainMessage = "Your solar panel installation is actively producing renewable energy and contributing to a sustainable future.";
+        listItems = [
+          "✅ 10% Discount on sustainable farming machinery 🚜",
+          "⚡ Free Electricity Supply support for farm use",
+          "💰 Government Subsidies & Support will be directly sent to the farmer's bank account 🏦",
+          "🎓 Free Training & Technical Guidance on solar-powered farming tools along with permission to feild visit green farm invovation experements",
+          "🎁 Priority Access to Government Schemes related to renewable energy and agriculture",
+          "🌱 Eco-Friendly Farming Incentives for promoting sustainable practices",
+          "🏅 Recognition & Green Farmer Benefits for contributing to clean energy use"
+        ];
+        badge = "🏅 Green Energy Contributor";
+        footerLabel = "Awarded by";
+        idPrefix = "GF-SOLAR-AWARD-";
+      }
+      else if (panel === '1') {
+        title = "⚠️ Solar Performance Advisory";
+        statusLabel = "Panel Detected — No Energy Output";
+        statusType = "warn";
+        mainMessage = "A solar panel has been detected at your location, but no energy generation was observed during inspection. This is an advisory notice — no penalty applies.";
+        listItems = [
+          "🎁 3.5% discount on sustainable farm machinery (for installing a solar panel)",
+          "🔋 Support for Solar Pump Installation and irrigation systems",
+          "🎓 Free Training & Technical Guidance on solar-powered farming tools",
+          "Use these recomendation for improving your rewards",
+          "🔧 Check panel orientation and tilt angle",
+          "🌳 Inspect for shading from trees or structures",
+          "☀️ Improve sunlight exposure and clean panel surface",
+          "🛠️ Review installation performance with a certified technician"
+        ];
+        badge = "🔍 Performance Review Recommended";
+        footerLabel = "Issued by";
+        idPrefix = "GF-SOLAR-ADV-";
+      }
+      else {
+        title = "💡 Renewable Opportunity Notice";
+        statusLabel = "No Solar Panel Detected";
+        statusType = "info";
+        mainMessage = "No solar panel was detected on your premises. Installing solar panels can unlock several benefits for your farm. This is an opportunity guidance — no penalty applies.";
+        listItems = [
+          "💰 Future eligibility for machinery discount programs",
+          "🌱 Renewable bonus eligibility once installed",
+          "🏛️ Access to future green incentive support schemes",
+          "⚡ Reduced electricity costs for farm operations"
+        ];
+        badge = "🌟 Opportunity Awaiting";
+        footerLabel = "Notice from";
+        idPrefix = "GF-SOLAR-OPP-";
+      }
+    %>
+
+    <!-- TITLE -->
+    <div class="cert-title cert2-title"><%= title %></div>
+
+    <!-- SUB TEXT -->
+    <div class="cert-sub">This solar panel certificate is issued in continuation of the GreenFarm Sustainability Certificate to</div>
+
+    <!-- NAME -->
+    <div class="cert-name"><%= data.username %></div>
+
+    <!-- STATUS BADGE -->
+    <div class="cert2-status cert2-status-<%= statusType %>">
+      <span class="cert2-status-dot"></span>
+      <strong>Status:</strong> <%= statusLabel %>
+    </div>
+
+    <!-- MAIN MESSAGE -->
+    <div class="cert-desc"><%= mainMessage %></div>
+
+    <!-- REWARDS / RECOMMENDATIONS LIST -->
+    <div class="cert2-list-wrap cert2-list-<%= statusType %>">
+      <div class="cert2-list-title">
+        <%= panel === '0' ? '🎁 Rewards Unlocked' : (panel === '1' ? '🎁 Reward & Recommendations' : '🚀 Potential Benefits If Installed') %>
+      </div>
+      <ul class="cert2-list">
+        <% listItems.forEach(function(item){ %>
+          <li><%= item %></li>
+        <% }); %>
+      </ul>
+    </div>
+
+    <!-- BADGE / SEAL -->
+    <div class="cert2-badge-row">
+      <% if (panel === '0') { %>
+      <div class="cert2-seal">
+        <div class="cert2-seal-inner">
+          <div class="cert2-seal-text">RENEWABLE<br>VERIFIED</div>
+        </div>
+      </div>
+      <% } %>
+      <div class="cert2-medal"><%= badge %></div>
+    </div>
+
+    <!-- RECOMMENDATION FOR INSTALLING SOLAR (only when no panel detected) -->
+    <% if (panel !== '0' && panel !== '1') { %>
+    <div class="cert2-recommend">
+      <div class="cert2-recommend-title">💡 Want to install solar panels and avail benefits?</div>
+      <div class="cert2-recommend-text">
+        Learn how you can install solar panels at your farm and unlock renewable energy benefits.
+      </div>
+      <a href="https://pmsuryaghar.gov.in/#/" target="_blank" rel="noopener noreferrer">
+        <button class="cert2-info-btn">🔗 Get More Info</button>
+      </a>
+    </div>
+    <% } %>
+
+    <!-- DETAILS -->
+    <div class="cert-score">
+      Solar Sensor Reading:
+      <strong>
+        <% if (panel === '0') { %>✅ Active (0)<% } else if (panel === '1') { %>⚠️ Idle (1)<% } else { %>❌ None Detected (<%= panel || 'N/A' %>)<% } %>
+      </strong><br>
+      Linked Submission: <strong>#<%= data.id %></strong>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="cert-footer">
+      <p><%= footerLabel %></p>
+      <h3>Gov Kisan Suvidha Authority</h3>
+      <p style="margin-top:8px;font-size:11px;opacity:0.7;">
+        This is Page II of a two-page certificate system. Refer to Page I for the GreenFarm Sustainability Certificate.
+      </p>
+    </div>
+
+    <!-- PRINT STYLE -->
+    <style>
+      .cert2-box {
+        border: 2px solid #f59e0b !important;
+        box-shadow: 0 0 0 1px var(--border), 0 12px 60px rgba(245,158,11,0.25) !important;
+        position: relative;
+        padding: 32px !important;
+      }
+      .cert2-box .cert-name { margin: 6px 0 !important; font-size: 26px !important; }
+      .cert2-box .cert-desc { margin-bottom: 14px !important; font-size: 13px; }
+      .cert2-box .cert-sub { margin-bottom: 6px !important; }
+      .cert2-box .cert-title { margin-bottom: 4px !important; font-size: 24px !important; }
+      .cert2-box .cert-score { margin: 10px 0 !important; font-size: 14px; }
+      .cert2-box .cert-footer { margin-top: 14px !important; }
+      .cert2-box .cert-footer p { margin: 2px 0 !important; }
+      .cert2-box .cert-footer h3 { margin: 4px 0 !important; }
+      .cert2-box .cert-buttons { margin-top: 14px; }
+      .cert2-page-tag {
+        display: inline-block;
+        background: rgba(245,158,11,0.15);
+        color: #f59e0b;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(245,158,11,0.4);
+        margin-bottom: 14px;
+      }
+      .cert2-divider {
+        color: #f59e0b;
+        font-size: 14px;
+        letter-spacing: 6px;
+        margin-top: 8px;
+        opacity: 0.8;
+      }
+      .cert2-title { color: #f59e0b !important; }
+      .cert2-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 22px;
+        font-size: 13px;
+        margin: 6px 0 10px;
+        font-weight: 600;
+      }
+      .cert2-status-dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        display: inline-block;
+      }
+      .cert2-status-good { background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.4); }
+      .cert2-status-good .cert2-status-dot { background: #10b981; box-shadow: 0 0 10px #10b981; }
+      .cert2-status-warn { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); }
+      .cert2-status-warn .cert2-status-dot { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+      .cert2-status-info { background: rgba(59,130,246,0.12); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); }
+      .cert2-status-info .cert2-status-dot { background: #60a5fa; box-shadow: 0 0 10px #60a5fa; }
+
+      .cert2-list-wrap {
+        text-align: left;
+        padding: 12px 18px;
+        border-radius: 12px;
+        margin: 10px 0;
+      }
+      .cert2-list-title { margin-bottom: 6px !important; }
+      .cert2-list li { padding: 5px 0 !important; font-size: 13px !important; }
+      .cert2-list-good { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); }
+      .cert2-list-warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); }
+      .cert2-list-info { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); }
+      .cert2-list-title {
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 10px;
+        color: var(--text);
+        text-align: center;
+      }
+      .cert2-list { list-style: none; padding: 0; margin: 0; }
+      .cert2-list li {
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--border);
+        font-size: 14px;
+        color: var(--text);
+      }
+      .cert2-list li:last-child { border-bottom: none; }
+
+      .cert2-badge-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        margin: 14px 0 10px;
+        flex-wrap: wrap;
+      }
+      .cert2-seal {
+        width: 90px; height: 90px;
+        border-radius: 50%;
+        background: radial-gradient(circle at center, rgba(245,158,11,0.25), rgba(245,158,11,0.05));
+        border: 3px double #f59e0b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .cert2-seal-inner { text-align: center; }
+      .cert2-seal-icon { font-size: 30px; }
+      .cert2-seal-text {
+        font-size: 9px;
+        font-weight: 800;
+        color: #f59e0b;
+        letter-spacing: 1px;
+        margin-top: 2px;
+      }
+      .cert2-medal {
+        font-size: 16px;
+        font-weight: 700;
+        color: #f59e0b;
+        background: rgba(245,158,11,0.1);
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(245,158,11,0.3);
+      }
+      .cert2-recommend {
+        margin: 12px 0;
+        padding: 14px;
+        background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(245,158,11,0.02));
+        border: 1px dashed rgba(245,158,11,0.5);
+        border-radius: 12px;
+        text-align: center;
+      }
+      .cert2-recommend-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #f59e0b;
+        margin-bottom: 4px;
+      }
+      .cert2-recommend-text {
+        font-size: 12px;
+        color: var(--text-sub);
+        margin-bottom: 10px;
+      }
+      .cert2-info-btn {
+        background: #f59e0b;
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+      .cert2-info-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(245,158,11,0.45);
+      }
+
+      @media print {
+        body { background: white !important; }
+        body * { visibility: hidden; }
+        .cert-box, .cert-box * { visibility: visible; }
+        .cert-box {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          box-shadow: none !important;
+          border: 2px solid #b45309;
+          padding: 40px;
+        }
+        .cert-buttons { display: none; }
+      }
+    </style>
+
+    <!-- BUTTONS -->
+    <div class="cert-buttons">
+      <button onclick="window.print()">🖨 Print Certificate</button>
+      <a href="/certificate/<%= data.id %>"><button>📄 View Page I</button></a>
+      <a href="/farmer">⬅ Back to Dashboard</a>
+    </div>
+
+  </div>
+</div>

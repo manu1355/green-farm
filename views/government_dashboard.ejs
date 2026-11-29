@@ -1,0 +1,187 @@
+<div class="page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div id="google_translate_element"></div>    <!-- edited here -->
+        <div>
+            <div class="page-title">🏛 Government Review Panel</div>
+            <div class="page-sub">Manage and review all farmer submissions in real-time</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span class="live-pill"><span class="live-dot"></span>Live</span>
+            <a href="/logout" class="btn btn-ghost btn-sm">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- NO sensor box here (sensor is farmer-only) -->
+
+    <!-- Submissions list -->
+    <div id="submissions-list">
+        <% if (data.length === 0) { %>
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div style="font-size:16px;font-weight:600;margin-bottom:6px;">No submissions yet</div>
+            <div style="font-size:14px;">New submissions appear here instantly when farmers submit.</div>
+        </div>
+        <% } %>
+
+        <% data.forEach(function(item) { %>
+        <div class="sub-card" id="card-<%= item.id %>">
+            <div class="sub-card-header">
+                <div>
+                    <div class="sub-id">Submission #<%= item.id %></div>
+                    <div class="sub-farmer">👨‍🌾 <%= item.username %></div>
+                    <div class="sub-score">Sensor Score: <span><%= item.sensor_score %></span></div>
+                    <div class="sub-score">Soil Status: <span><%= item.soil_value == 0 ? "💧 Very Wet Soil" : "✅ Good Moisture Content" %></span></div>
+                    <div class="sub-score">Solar Panel: <span><%= item.panel_status === '0' ? "✅ Installed (Giving Energy)" : item.panel_status === '1' ? "⚠️ Not Giving Energy" : "❌ No Solar Panel Detected" %></span></div>
+                </div>
+                <div id="badge-<%= item.id %>">
+                    <% if (item.status === 'Approved') { %>
+                        <span class="badge badge-approved">✅ Approved</span>
+                    <% } else if (item.status === 'Rejected') { %>
+                        <span class="badge badge-rejected">❌ Rejected</span>
+                    <% } else { %>
+                        <span class="badge badge-pending">⏳ Pending</span>
+                    <% } %>
+                </div>
+            </div>
+
+            <div>
+                <div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">📷 Evidence</div>
+                <img src="/<%= item.image_path %>" class="sub-image" alt="Farm evidence">
+            </div>
+
+            <div class="sub-actions" id="actions-<%= item.id %>">
+                <% if (item.status === 'Pending') { %>
+                <button class="btn btn-primary btn-sm" onclick="govAction('approve', <%= item.id %>, this)">✅ Approve</button>
+                <button class="btn btn-warn btn-sm"    onclick="govAction('reject',  <%= item.id %>, this)">❌ Reject</button>
+                <% } %>
+                <button class="btn btn-danger btn-sm" onclick="govDelete(<%= item.id %>, this)">🗑 Delete</button>
+            </div>
+        </div>
+        <% }); %>
+    </div>
+
+</div>
+
+<script>
+const socket = io();
+
+// ── New submission appears instantly via Socket.IO ──
+    socket.on('new_submission', function(data) {
+        showToast('📬 New submission from ' + data.username + '!', 'blue');
+        data.soil_text = data.soil_value == 0
+            ? "🌊⚠️ Very Wet Soil"
+            : "✅ Good Moisture Content";
+
+        addSubmissionCard(data, true);
+
+        const empty = document.querySelector('.empty-state');
+        if (empty) empty.remove();
+    });
+// ── Approve / Reject via AJAX (no page reload) ──
+function govAction(action, subId, btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    fetch('/' + action + '/' + subId, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.success) { btn.disabled = false; return; }
+
+        const badge   = document.getElementById('badge-' + subId);
+        const actions = document.getElementById('actions-' + subId);
+
+        if (data.status === 'Approved') {
+            badge.innerHTML = '<span class="badge badge-approved">✅ Approved</span>';
+            showToast('Submission #' + subId + ' approved.', 'green');
+        } else {
+            badge.innerHTML = '<span class="badge badge-rejected">❌ Rejected</span>';
+            showToast('Submission #' + subId + ' rejected.', 'red');
+        }
+
+        // Keep only Delete button
+        const deleteBtn = actions.querySelector('.btn-danger');
+        actions.innerHTML = '';
+        if (deleteBtn) actions.appendChild(deleteBtn);
+    })
+    .catch(function() { btn.disabled = false; });
+}
+
+// ── Delete via AJAX ──
+function govDelete(subId, btn) {
+    if (!confirm('Delete this submission permanently?')) return;
+    btn.disabled = true;
+
+    fetch('/delete/' + subId, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.success) {
+            const card = document.getElementById('card-' + subId);
+            if (card) {
+                card.style.transition = 'all 0.3s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'translateX(30px)';
+                setTimeout(function() {
+                    card.remove();
+                    const list = document.getElementById('submissions-list');
+                    if (!list.querySelector('.sub-card')) {
+                        list.innerHTML =
+                            '<div class="empty-state">' +
+                            '<div class="empty-icon">📭</div>' +
+                            '<div style="font-size:16px;font-weight:600;margin-bottom:6px;">No submissions</div>' +
+                            '<div style="font-size:14px;">New submissions appear here instantly.</div>' +
+                            '</div>';
+                    }
+                }, 300);
+            }
+            showToast('Submission #' + subId + ' deleted.', 'yellow');
+        }
+    });
+}
+
+// ── Add a new submission card to the top ──
+    function addSubmissionCard(item, isNew) {
+    const list     = document.getElementById('submissions-list');
+    const existing = document.getElementById('card-' + item.id);
+    if (existing) return;
+
+    const card = document.createElement('div');  
+    card.className = 'sub-card slide-in' + (isNew ? ' new-card' : '');  
+    card.id = 'card-' + item.id;  
+    let panelText = '❌ No Solar Panel Detected';
+    if (item.panel_status === '0') panelText = '✅ Installed (Giving Energy)';
+    else if (item.panel_status === '1') panelText = '⚠️ Not Giving Energy';
+    card.innerHTML =  
+        '<div class="sub-card-header">' +  
+            '<div>' +  
+                '<div class="sub-id">Submission #' + item.id + '</div>' +  
+                '<div class="sub-farmer">👨‍🌾 ' + item.username + '</div>' +  
+                '<div class="sub-score">Soil Status: ' + item.soil_text + '</div>' +
+                '<div class="sub-score">Solar Panel: ' + panelText + '</div>' +
+                '<div class="sub-score">Sensor Score: <span>' + item.sensor_score + '</span></div>' +  
+            '</div>' +  
+            '<div id="badge-' + item.id + '"><span class="badge badge-pending">⏳ Pending</span></div>' +  
+        '</div>' +  
+        '<div>' +  
+            '<div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">📷 Evidence</div>' +  
+            '<img src="/' + item.image_path + '" class="sub-image" alt="Farm evidence">' +  
+        '</div>' +  
+        '<div class="sub-actions" id="actions-' + item.id + '">' +  
+            '<button class="btn btn-primary btn-sm" onclick="govAction(\'approve\',' + item.id + ',this)">✅ Approve</button>' +  
+            '<button class="btn btn-warn btn-sm"    onclick="govAction(\'reject\',' + item.id + ',this)">❌ Reject</button>' +  
+            '<button class="btn btn-danger btn-sm"  onclick="govDelete(' + item.id + ',this)">🗑 Delete</button>' +  
+        '</div>';  
+
+    list.insertBefore(card, list.firstChild);  
+
+    if (isNew) {  
+        setTimeout(function() { card.classList.remove('new-card'); }, 4000);  
+    }
+
+    }
+    </script>

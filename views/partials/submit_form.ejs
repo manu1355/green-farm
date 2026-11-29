@@ -1,0 +1,15 @@
+<div class="card" style="padding:22px;margin-top:14px;" id="submit-form-wrap">
+    <div style="font-size:15px;font-weight:600;margin-bottom:4px;">Submit Your Farm for Review</div>
+    <div style="font-size:13px;color:var(--text-sub);margin-bottom:18px;">Upload evidence of your farming practices for government approval.</div>
+    <div class="form-label">📷 Farm Evidence Image</div>
+    <div class="file-upload-wrap">
+        <div class="file-upload-label" id="file-label">
+            <span>📁</span><span id="file-text">Choose an image file…</span>
+        </div>
+        <input type="file" name="photo" id="photo-input" accept="image/*" required>
+    </div>
+    <button class="btn btn-primary btn-full" id="submit-btn" style="margin-top:14px;" onclick="doSubmit()">
+        🚀 Submit for Government Review
+    </button>
+    <div id="sensor-warning" style="margin-top:10px;font-weight:600;text-align:center;"></div>
+</div>

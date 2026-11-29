@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GreenFarm System</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-inner">
+        <span class="logo-icon">🌱</span>
+        GreenFarm Sustainability System
+    </div>
+</nav>
+
+<%- body %>
+
+<!-- Toast notification -->
+<div id="toast">
+    <span class="toast-icon" id="toast-icon">🔔</span>
+    <span class="toast-msg"  id="toast-msg"></span>
+</div>
+
+<script>
+let _toastTimer = null;
+function showToast(msg, type) {
+    type = type || 'green';
+    const icons = { green: '✅', red: '❌', yellow: '⚠️', blue: '📬' };
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icons[type] || '🔔';
+    document.getElementById('toast-msg').textContent  = msg;
+    toast.className = '';
+    if (type === 'red')    toast.classList.add('toast-red');
+    if (type === 'yellow') toast.classList.add('toast-yellow');
+    toast.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 4500);
+}
+</script>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            const userLang = (navigator.language || navigator.userLanguage).split('-')[0];
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+            setTimeout(() => {
+                const select = document.querySelector('.goog-te-combo');
+                if (select) {
+                    select.value = userLang;
+                    select.dispatchEvent(new Event('change'));
+                }
+            }, 600);
+        }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
